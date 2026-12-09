@@ -25,6 +25,16 @@ Você escolhe a linguagem: **Python ou TypeScript**. Escolha uma e fique nela a 
 
 Os relatórios não foram feitos para máquina ler. As tabelas mudam de formato de uma seção para outra, os números usam vírgula decimal e às vezes vêm com `~`, `**` ou uma faixa ("68 a 73"). Lidar com isso é metade do trabalho, e é de propósito: parece muito com ler log de ticket.
 
+## Como entregar
+
+**A entrega é um Pull Request neste repositório.** Você não tem permissão para escrever aqui, então o caminho é o mesmo de quem contribui com projeto open source:
+
+1. Faça um **fork** deste repositório para a sua conta do GitHub (botão "Fork", no alto da página).
+2. Clone o **seu fork**, crie um branch e trabalhe nele.
+3. Envie o branch para o seu fork e abra o Pull Request do seu branch para a `main` deste repositório.
+
+Ao longo da semana, cada etapa vira um PR (veja os dias abaixo). O que vale como entrega final é o PR do dia 5.
+
 ## A regra da semana
 
 Você pode usar o Claude Code à vontade. Mas **nada entra na `main` sem que você saiba explicar cada linha**. Antes de aceitar um trecho que o Claude escreveu, leia e entenda. Se não entender, pergunte a ele por que é assim, ou peça um jeito mais simples. Na revisão, o Ian vai apontar uma linha qualquer e perguntar "por que isso?".
@@ -35,10 +45,10 @@ Você pode usar o Claude Code à vontade. Mas **nada entra na `main` sem que voc
 
 O objetivo é praticar o fluxo que você vai usar todo dia na guilda.
 
-1. Clone este repositório.
+1. Faça o fork e clone o seu fork (veja "Como entregar").
 2. Crie um branch (`git switch -c guido/primeiro-pr`).
 3. Crie um arquivo `NOTAS.md` com o que você espera aprender na semana.
-4. Faça o commit, envie o branch e abra um Pull Request no GitHub.
+4. Faça o commit, envie o branch para o seu fork e abra um Pull Request para este repositório.
 5. O Ian revisa e comenta. Responda aos comentários com novos commits no mesmo branch, até o PR ser aprovado e mergeado.
 
 **Pronto quando:** seu primeiro PR está mergeado e você sabe explicar a diferença entre commit, push, branch e PR.
