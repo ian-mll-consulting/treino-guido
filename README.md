@@ -38,7 +38,7 @@ O objetivo é praticar o fluxo que você vai usar todo dia na guilda.
 1. Clone este repositório.
 2. Crie um branch (`git switch -c guido/primeiro-pr`).
 3. Crie um arquivo `NOTAS.md` com o que você espera aprender na semana.
-4. Faça o commit, envie o branch e abra um Pull Request no Gitea.
+4. Faça o commit, envie o branch e abra um Pull Request no GitHub.
 5. O Ian revisa e comenta. Responda aos comentários com novos commits no mesmo branch, até o PR ser aprovado e mergeado.
 
 **Pronto quando:** seu primeiro PR está mergeado e você sabe explicar a diferença entre commit, push, branch e PR.
