@@ -88,7 +88,6 @@ Os cursos de **MCP** e de **AI Fluency** que o Ian já te passou.
 
 Antes de pedir ajuda, escreva em duas linhas: o que você tentou e o que aconteceu. Muitas vezes a resposta aparece enquanto você escreve. Se não aparecer, manda para o Ian com essas duas linhas.
 
----
 
 <!-- ============================================================
      COMO RODAR O SCRIPT 
@@ -100,9 +99,16 @@ Precisa de Python 3 (não usa nenhuma biblioteca extra).
 
 1. Na pasta do projeto, rode:
    `python Treino.py`
-2. O script lê `dados/RESULTADOS-2026-12-09.md` e cria o `resultado.html`.
+2. O script lê `lê todos os dados/RESULTADOS-*.md` e cria o `resultado.html`.
 3. Abra o `resultado.html` no navegador.
 
 ### Decisões sobre os dados
-- A velocidade do 4B aparece no relatório como faixa ("68 a 73 tok/s"). A página mostra a faixa e o meio dela. O meio não é a média real, porque o relatório não traz as amostras.
-- Para o 35B, a velocidade usada é a do Ollama (40 tok/s), que é o mesmo modelo das tarefas de código.
+
+- **Dois formatos de tabela:** 06/12 usa `Execuções | Passou` e 09/12 usa `5/6`. O script reconhece os dois.
+- **Arquivos repetidos:** o 09/12 copia o 06/12. Cada linha de tabela é guardada uma vez só, então nada aparece duplicado.
+- **Rodadas separadas:** o `qwen3.5-4b-64k-code` fez 9/9 em 06/12 (na VM, 9 execuções) e 4/6 em 09/12 (no PC host, 6 execuções, 1 travada por timeout). As condições mudaram, então as duas aparecem separadas.
+
+### O que ficou de fora
+- A velocidade de 06/12 é por configuração do 4B, e não por modelo, então aparece como "—".
+- As colunas de velocidade de 09/12 estão fixas por posição no código.
+- Em 09/12, o tempo médio conta só as tarefas que terminaram, e em 06/12 conta todas.
