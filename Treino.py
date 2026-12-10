@@ -8,4 +8,11 @@ for linha in linhas:
     elif linha.startswith("#"):
         dentro_da_secao = False
     elif dentro_da_secao and linha.startswith("|"):
-        print(linha)
+        celulas = linha.split("|")[1:-1]
+        celulas = [c.strip() for c in celulas]
+        if celulas[0] == "Modelo" or celulas[0].startswith("---"):
+            continue
+        modelo = celulas[0].strip("`")
+        passou = celulas[1]
+        tempo = celulas[3]
+        print(modelo, "|", passou, "|", tempo)
