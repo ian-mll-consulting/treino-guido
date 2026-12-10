@@ -87,3 +87,22 @@ Os cursos de **MCP** e de **AI Fluency** que o Ian já te passou.
 ## Se travar
 
 Antes de pedir ajuda, escreva em duas linhas: o que você tentou e o que aconteceu. Muitas vezes a resposta aparece enquanto você escreve. Se não aparecer, manda para o Ian com essas duas linhas.
+
+---
+
+<!-- ============================================================
+     COMO RODAR O SCRIPT 
+     ============================================================ -->
+
+## Como rodar o script
+
+Precisa de Python 3 (não usa nenhuma biblioteca extra).
+
+1. Na pasta do projeto, rode:
+   `python Treino.py`
+2. O script lê `dados/RESULTADOS-2026-12-09.md` e cria o `resultado.html`.
+3. Abra o `resultado.html` no navegador.
+
+### Decisões sobre os dados
+- A velocidade do 4B aparece no relatório como faixa ("68 a 73 tok/s"). A página mostra a faixa e o meio dela. O meio não é a média real, porque o relatório não traz as amostras.
+- Para o 35B, a velocidade usada é a do Ollama (40 tok/s), que é o mesmo modelo das tarefas de código.
