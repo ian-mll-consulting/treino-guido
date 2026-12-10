@@ -20,75 +20,80 @@ def faixa(texto):
 
 
 if __name__ == "__main__":
-    # ============================================================
-    # 2. LER O RELATÓRIO
-    # ============================================================
+    import glob
 
-    with open("dados/RESULTADOS-2026-12-09.md", encoding="utf-8") as arquivo:
-        linhas = arquivo.read().splitlines()
+    resultados = []
+    vistas = set()
+    velocidades = {}   # chave: (data, modelo)
 
-    # ============================================================
-    # 3. TAREFAS DE CÓDIGO -> guarda num dicionário por modelo
-    # ============================================================
+    for caminho in sorted(glob.glob("dados/RESULTADOS-*.md")):
+        data = caminho[-13:-3]
+        with open(caminho, encoding="utf-8") as arquivo:
+            linhas = arquivo.read().splitlines()
 
-    tarefas = {}
-    dentro_da_secao = False
-    for linha in linhas:
-        if linha.startswith("## Tarefas de código no OpenCode (09/12/2026)"):
-            dentro_da_secao = True
-        elif linha.startswith("#"):
-            dentro_da_secao = False
-        elif dentro_da_secao and linha.startswith("|"):
-            celulas = [c.strip() for c in linha.split("|")[1:-1]]
-            if celulas[0] == "Modelo" or celulas[0].startswith("---"):
-                continue
-            modelo = celulas[0].strip("`")
-            passou, total = limpar(celulas[1]).split("/")
-            tempo = limpar(celulas[3]).replace("s", "").strip()
-            tarefas[modelo] = {"passou": int(passou), "total": int(total), "tempo": int(tempo)}
+        # ---------- TAREFAS (os dois formatos) ----------
+        secao = None
+        for linha in linhas:
+            if linha.startswith("## Tarefas no OpenCode"):
+                secao = "antiga"
+            elif linha.startswith("## Tarefas de código no OpenCode"):
+                secao = "nova"
+            elif linha.startswith("#"):
+                secao = None
+            elif secao and linha.startswith("|"):
+                celulas = [c.strip() for c in linha.split("|")[1:-1]]
+                if celulas[0] == "Modelo" or celulas[0].startswith("---"):
+                    continue
+                if linha in vistas:
+                    continue
+                vistas.add(linha)
+                modelo = celulas[0].split("`")[1]
+                if secao == "antiga":
+                    total = int(celulas[1])
+                    passou = int(celulas[2])
+                else:
+                    passou, total = [int(n) for n in limpar(celulas[1]).split("/")]
+                tempo = int(limpar(celulas[3]).replace("s", "").strip())
+                resultados.append({"data": data, "modelo": modelo,
+                                   "passou": passou, "total": total, "tempo": tempo})
 
-    # ============================================================
-    # 4. VELOCIDADE DE GERAÇÃO -> guarda mínimo e máximo
-    # ============================================================
+        # ---------- VELOCIDADE (só existe por modelo no 09/12) ----------
+        for linha in linhas:
+            if linha.startswith("| Geração |"):
+                celulas = [c.strip() for c in linha.split("|")[1:-1]]
+                velocidades[(data, "qwen3.5-4b-64k-code")] = faixa(celulas[1])
+                velocidades[(data, "qwen3.6-35b-64k-code")] = faixa(celulas[2])
 
-    velocidades = {}
-    for linha in linhas:
-        if linha.startswith("| Geração |"):
-            celulas = [c.strip() for c in linha.split("|")[1:-1]]
-            # Coluna 1 = 4B, coluna 2 = 35B no Ollama (o mesmo das tarefas)
-            velocidades["qwen3.5-4b-64k-code"] = faixa(celulas[1])
-            velocidades["qwen3.6-35b-64k-code"] = faixa(celulas[2])
-
-    # ============================================================
-    # 5. MONTAR AS LINHAS DA TABELA HTML
-    # ============================================================
-
+    # ---------- LINHAS DA TABELA ----------
     linhas_html = ""
-    for modelo, t in tarefas.items():
-        minimo, maximo = velocidades[modelo]
-        if minimo == maximo:
-            vel = f"{minimo:g}"
+    for r in resultados:
+        chave = (r["data"], r["modelo"])
+        if chave in velocidades:
+            minimo, maximo = velocidades[chave]
+            if minimo == maximo:
+                vel = f"{minimo:g}"
+            else:
+                vel = f"{minimo:g} a {maximo:g} (meio {(minimo + maximo) / 2:g})"
         else:
-            vel = f"{minimo:g} a {maximo:g} (meio {(minimo + maximo) / 2:g})"
-        linhas_html += f"<tr><td>{modelo}</td><td>{vel}</td><td>{t['passou']}/{t['total']}</td><td>{t['tempo']} s</td></tr>\n"
+            vel = "—"
+        linhas_html += (f"<tr><td>{r['data']}</td><td>{r['modelo']}</td><td>{vel}</td>"
+                        f"<td>{r['passou']}/{r['total']}</td><td>{r['tempo']} s</td></tr>\n")
 
-    # ============================================================
-    # 6. ESCREVER A PÁGINA
-    # ============================================================
-
+    # ---------- PÁGINA ----------
     pagina = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head><meta charset="utf-8"><title>Comparação de modelos</title></head>
 <body>
-<h1>Comparação de modelos (09/12/2026)</h1>
+<h1>Comparação de modelos</h1>
 <table border="1" cellpadding="6">
-<tr><th>Modelo</th><th>Geração (tok/s)</th><th>Tarefas que passaram</th><th>Tempo médio</th></tr>
+<tr><th>Data</th><th>Modelo</th><th>Geração (tok/s)</th><th>Tarefas que passaram</th><th>Tempo médio</th></tr>
 {linhas_html}</table>
-<p>A velocidade do 4B é uma faixa no relatório; o "meio" é o centro da faixa, não a média das medições.</p>
+<p>"—": o relatório não traz a velocidade por modelo nessa data. O "meio" é o centro da faixa, não a média.</p>
+<p>06/12 rodou na VM e 09/12 no PC host. Em 09/12, o tempo médio conta só as tarefas que terminaram.</p>
 </body>
 </html>"""
 
     with open("resultado.html", "w", encoding="utf-8") as arquivo:
         arquivo.write(pagina)
 
-    print("Página gerada: resultado.html")
+    print("Página gerada:", len(resultados), "linhas")
